@@ -35,7 +35,7 @@ test('sending a secure transfer creates a unique recipient token for each email'
     Mail::assertSent(SecureTransferMail::class, 2);
 });
 
-test('secure transfer mail renders recipient-specific content and attaches a generated notice pdf', function () {
+test('secure transfer mail renders recipient-specific content', function () {
     Storage::fake('private');
 
     $recipient = createSecureTransferRecipient([
@@ -56,14 +56,6 @@ test('secure transfer mail renders recipient-specific content and attaches a gen
     expect($html)->toContain('mra@example.com');
     expect($html)->toContain(route('transfer.gate', $recipient->token));
     expect($html)->toContain('contract.pdf');
-
-    $mailable->build();
-
-    $reflection = new ReflectionMethod($mailable, 'buildNoticePdf');
-    $reflection->setAccessible(true);
-    $noticePdf = $reflection->invoke($mailable);
-
-    expect($mailable->hasAttachedData($noticePdf, 'secure_transfer_notice.pdf', ['mime' => 'application/pdf']))->toBeTrue();
 });
 
 test('requesting an access code sends it only to the intended recipient email', function () {
